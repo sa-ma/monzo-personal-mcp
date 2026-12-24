@@ -1,0 +1,53 @@
+.env.example
+  s_23bfde3cdca0f2::t_db6e47698d30c8 1-8
+.gitignore
+  s_23bfde3cdca0f2::t_ab3746a89d0b1d 1-5
+README.md
+  s_23bfde3cdca0f2::t_37dd0b10cfe0d1 1-35
+api/mcp.js
+  s_23bfde3cdca0f2::t_5dfc27eecf3790 1-46
+api/oauth/authorize.js
+  s_23bfde3cdca0f2::t_3a11d55f9ec201 1-3
+api/oauth/callback.js
+  s_23bfde3cdca0f2::t_cd11d27e40c26d 1-3
+api/oauth/metadata.js
+  s_23bfde3cdca0f2::t_165f18590bc2e4 1-3
+api/oauth/resource.js
+  s_23bfde3cdca0f2::t_90b4d3ba9ed8ae 1-4
+api/oauth/token.js
+  s_23bfde3cdca0f2::t_ad028fffa507a0 1-3
+lib/config.mjs
+  s_23bfde3cdca0f2::t_ba90580d4656e7 1-14
+lib/crypto.mjs
+  s_23bfde3cdca0f2::t_ce8fa4fd2e7066 1-27
+lib/http.mjs
+  s_23bfde3cdca0f2::t_4da7fedcdbc073 1-8
+lib/monzo.mjs
+  s_23bfde3cdca0f2::t_916ae641bf6a99 1-38
+lib/oauth.mjs
+  s_23bfde3cdca0f2::t_ea5a128ec13af9 1-66
+package-lock.json
+  s_23bfde3cdca0f2::t_cf4f8c18752d1f 1-123
+package.json
+  s_23bfde3cdca0f2::t_d76f2a3af99aef 1-9
+test/oauth.test.mjs
+  s_23bfde3cdca0f2::t_daace49fe1bce3 1-78
+vercel.json
+  s_23bfde3cdca0f2::t_0f5787d9f59fb3 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "81f374058745bf0ce21860ff922a437fd62cd6d9",
+  "prompts": {},
+  "sessions": {
+    "s_23bfde3cdca0f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-4768-7090-af89-6949a819f3a7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
