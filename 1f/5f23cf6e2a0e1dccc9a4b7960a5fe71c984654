@@ -1,0 +1,20 @@
+.env.example
+  h_5560022d6a92c2 5,7
+README.md
+  h_5560022d6a92c2 22-23,26
+lib/config.mjs
+  h_5560022d6a92c2 2,5-8,15
+lib/oauth.mjs
+  h_5560022d6a92c2 12,32,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "1f5f23cf6e2a0e1dccc9a4b7960a5fe71c984654",
+  "prompts": {},
+  "humans": {
+    "h_5560022d6a92c2": {
+      "author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
