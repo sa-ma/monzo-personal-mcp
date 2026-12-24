@@ -1,0 +1,9 @@
+{
+  "name": "monzo-personal-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "mcp-handler": "2.6.0", "@modelcontextprotocol/server": "2.6.0", "zod": "4.6.7" }
+}

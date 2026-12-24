@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/.well-known/oauth-authorization-server", "destination": "/api/oauth/metadata" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/oauth/resource" },
+    { "source": "/.well-known/oauth-protected-resource/api/mcp", "destination": "/api/oauth/resource" },
+    { "source": "/oauth/authorize", "destination": "/api/oauth/authorize" },
+    { "source": "/oauth/monzo/callback", "destination": "/api/oauth/callback" },
+    { "source": "/oauth/token", "destination": "/api/oauth/token" }
+  ],
+  "functions": { "api/mcp.js": { "maxDuration": 300 } }
+}
