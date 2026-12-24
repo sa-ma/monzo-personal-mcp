@@ -1,0 +1,35 @@
+.env.example
+  s_23bfde3cdca0f2::t_814c80f7a6639d 1-2
+README.md
+  s_23bfde3cdca0f2::t_2f74e5e329c21e 17-55
+api/setup.js
+  s_23bfde3cdca0f2::t_11045f59cf1c99 1-25
+lib/config.mjs
+  s_23bfde3cdca0f2::t_ea8d929cd77dc5 1-8,10,12-13,18,22
+skills/monzo-personal-mcp-setup/SKILL.md
+  s_23bfde3cdca0f2::t_0af8e59541f13d 1-20
+skills/monzo-personal-mcp-setup/scripts/check.mjs
+  s_23bfde3cdca0f2::t_a127c7339dbffc 1-40
+test/oauth.test.mjs
+  s_23bfde3cdca0f2::t_078f26a712d748 8
+test/setup.test.mjs
+  s_23bfde3cdca0f2::t_76239027e12111 1-27
+vercel.json
+  s_23bfde3cdca0f2::t_7914c56067946f 4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "c340993bc56da061705aa80ebcaf616e6a74584f",
+  "prompts": {},
+  "sessions": {
+    "s_23bfde3cdca0f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-4768-7090-af89-6949a819f3a7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
