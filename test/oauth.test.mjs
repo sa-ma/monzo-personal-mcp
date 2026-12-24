@@ -5,7 +5,7 @@ import { challenge, now, seal, unseal } from '../lib/crypto.mjs';
 import { authorize, callback, token } from '../lib/oauth.mjs';
 import { historical, verify } from '../api/mcp.js';
 import { readMonzo, transactions } from '../lib/monzo.mjs';
-const c = { origin: 'https://test.example', resource: 'https://test.example/api/mcp', callback: 'https://test.example/oauth/monzo/callback', redirect: 'https://chatgpt.com/connector/oauth/test', clientId: 'client', clientSecret: 'secret', monzoClientId: 'monzo-client', monzoClientSecret: 'monzo-secret', owner: 'user_test', key: randomBytes(32) };
+const c = { origin: 'https://test.example', resource: 'https://test.example/api/mcp', callback: 'https://test.example/oauth/monzo/callback', redirect: 'https://chatgpt.com/connector/oauth/test', clientId: 'client', clientSecret: 'secret', monzoClientId: 'oauth2client_test123', monzoClientSecret: 'monzo-secret', owner: 'user_test', key: randomBytes(32) };
 const verifier = randomBytes(32).toString('base64url');
 function authRequest(redirect = c.redirect) {
   const url = new URL(`${c.origin}/oauth/authorize`);
