@@ -1,8 +1,10 @@
 import { createMcpHandler, withMcpAuth } from 'mcp-handler';
 import { z } from 'zod';
 import { config } from '../lib/config.mjs';
-import { now, unseal } from '../lib/crypto.mjs';
-import { readMonzo, transactions } from '../lib/monzo.mjs';
+import { now, seal, unseal } from '../lib/crypto.mjs';
+import { readMonzo, summarizeTransaction, transactions } from '../lib/monzo.mjs';
+
+import { CursorError, logError, toolErrorMessage } from '../lib/errors.mjs';
 
 const account = z.string().regex(/^acc_[A-Za-z0-9]+$/);
 const dates = z.iso.datetime({ offset: true });
@@ -13,14 +15,34 @@ const handler = createMcpHandler(server => {
   const tool = (name, description, inputSchema, run) => server.registerTool(name, { description, inputSchema, annotations }, async (args, ctx) => {
     const credential = ctx.http?.authInfo?.extra?.monzoToken;
     if (typeof credential !== 'string') return { isError: true, content: [{ type: 'text', text: 'Authentication required.' }] };
-    try { return result(await run(credential, args)); }
-    catch (error) { return { isError: true, content: [{ type: 'text', text: error.status === 403 || error.status === 401 ? 'Monzo approval is required. Reconnect the MCP plugin and retry immediately.' : 'Monzo read failed; results are incomplete. Retry the request.' }] }; }
+    try {
+      const value = await run(credential, args);
+      return name === 'list_transactions' ? { content: [{ type: 'text', text: JSON.stringify(value) }] } : result(value);
+    } catch (error) {
+      logError(name, error);
+      return { isError: true, content: [{ type: 'text', text: toolErrorMessage(error) }] };
+    }
   });
   tool('list_accounts', 'List Monzo accounts and IDs.', z.object({}), token => readMonzo(token, '/accounts'));
   tool('get_balance', 'Get account balance in minor units, including total balance with pots.', z.object({ account_id: account }), (token, args) => readMonzo(token, '/balance', args));
   tool('list_pots', 'List account savings pots and their balances.', z.object({ account_id: account }), (token, args) => readMonzo(token, '/pots', { current_account_id: args.account_id }));
   tool('get_transaction', 'Get a transaction by ID with merchant details.', z.object({ transaction_id: z.string().regex(/^tx_[A-Za-z0-9]+$/) }), (token, args) => readMonzo(token, `/transactions/${args.transaction_id}`, { 'expand[]': 'merchant' }));
-  tool('list_transactions', 'List all transaction pages in an RFC3339 date range. Amounts are minor currency units. Queries older than 90 days require recent Monzo approval.', z.object({ account_id: account, since: dates, before: dates }).refine(args => Date.parse(args.since) < Date.parse(args.before), { message: 'since must precede before' }), async (token, args) => ({ ...args, transactions: await transactions(token, args.account_id, args.since, args.before) }));
+  tool('list_transactions', 'List up to 100 transactions in an RFC3339 date range. Amounts are minor currency units. Follow next_cursor with the same account and dates until it is null for a complete result. Queries older than 90 days require recent Monzo approval.', z.object({ account_id: account, since: dates, before: dates, cursor: z.string().max(16000).optional() }).refine(args => Date.parse(args.since) < Date.parse(args.before), { message: 'since must precede before' }), async (token, args) => {
+    const c = config();
+    const query = { account_id: args.account_id, since: new Date(args.since).toISOString(), before: new Date(args.before).toISOString() };
+    let cursor;
+    if (args.cursor) {
+      try {
+        const claims = unseal(c.key, 'transaction-cursor', args.cursor);
+        if (claims.owner !== c.owner || claims.resource !== c.resource || claims.account_id !== query.account_id || claims.since !== query.since || claims.before !== query.before) throw new Error('Cursor mismatch');
+        cursor = claims.position;
+        if (!cursor || typeof cursor !== 'object') throw new Error('Invalid cursor');
+      } catch { throw new CursorError(); }
+    }
+    const page = await transactions(token, query.account_id, query.since, query.before, { cursor });
+    const next_cursor = page.next ? seal(c.key, 'transaction-cursor', { ...query, owner: c.owner, resource: c.resource, position: page.next, exp: now() + 86400 }) : null;
+    return { ...query, transactions: page.transactions.map(summarizeTransaction), next_cursor };
+  });
 }, { serverInfo: { name: 'monzo-personal-mcp', version: '0.1.0' }, verboseLogs: false });
 
 export async function verify(req, bearer, c = config()) {
@@ -42,5 +64,5 @@ export default { async fetch(req) {
     const response = await auth(req);
     response.headers.set('Cache-Control', 'no-store');
     return response;
-  } catch { return Response.json({ error: 'server_error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } }); }
+  } catch (error) { logError('mcp_route', error); return Response.json({ error: 'server_error' }, { status: 500, headers: { 'Cache-Control': 'no-store' } }); }
 } };

@@ -22,7 +22,9 @@ test('OAuth callback binds state, PKCE, resource and owner; exposes only encrypt
   assert.equal(url.origin, 'https://auth.monzo.com');
   const cb = new URL(c.callback);
   cb.search = new URLSearchParams({ code: 'monzo-once', state: url.searchParams.get('state') });
-  const page = await callback(new Request(cb), c).text();
+  assert.equal(callback(new Request(cb), c).status, 400);
+  const cookie = start.headers.getSetCookie()[0].split(';')[0];
+  const page = await callback(new Request(cb, { headers: { cookie } }), c).text();
   assert.ok(!page.includes('monzo-once'));
   const link = new URL(page.match(/href="([^"]+)"/)[1].replaceAll('&amp;', '&'));
   assert.equal(link.searchParams.get('state'), 'agent-state');
@@ -53,8 +55,12 @@ test('only supported read paths are sent; pagination deduplicates results', asyn
   const date = '2026-01-01T00:00:00Z';
   const first = Array.from({ length: 100 }, (_, i) => ({ id: `tx_${i}`, created: date }));
   let n = 0;
-  const rows = await transactions('x', 'acc_test', date, '2027-01-01T00:00:00Z', async () => ({ transactions: ++n === 1 ? first : [first.at(-1), { id: 'tx_100', created: date }] }));
-  assert.equal(rows.length, 101);
+  const read = async () => ({ transactions: ++n === 1 ? first : [first.at(-1), { id: 'tx_100', created: date }] });
+  const page = await transactions('x', 'acc_test', date, '2026-02-01T00:00:00Z', { read });
+  const next = await transactions('x', 'acc_test', date, '2026-02-01T00:00:00Z', { read, cursor: page.next });
+  assert.equal(page.transactions.length, 100);
+  assert.deepEqual(next.transactions.map(row => row.id), ['tx_100']);
+  assert.equal(next.next, null);
 });
 test('MCP HTTP challenge points at discovery and authenticated tools are read-only', async () => {
   const { default: mcp } = await import('../api/mcp.js');
