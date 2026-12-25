@@ -1,0 +1,23 @@
+README.md
+  s_23bfde3cdca0f2::t_d268d4dd7cb108 34
+api/setup.js
+  s_23bfde3cdca0f2::t_c47c05b60e8a9c 2,14-130
+test/setup.test.mjs
+  s_23bfde3cdca0f2::t_cf1d8ee8e90314 18,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "a622f4a04f0f9041a4daa019e18a28fd24694a2d",
+  "prompts": {},
+  "sessions": {
+    "s_23bfde3cdca0f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-4768-7090-af89-6949a819f3a7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
