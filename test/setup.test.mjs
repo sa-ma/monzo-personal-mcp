@@ -29,3 +29,10 @@ test('setup page is available before configuration and never reveals credentials
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
   assert.match(response.headers.get('Content-Security-Policy'), /frame-ancestors 'none'/);
 });
+
+
+test('malformed URL configuration identifies the field without exposing its value', () => {
+  for (const [field, values] of [['PUBLIC_URL', { PUBLIC_URL: 'private invalid URL' }], ['MCP_REDIRECT_URI', { MCP_CLIENT_ID:'client', MCP_REDIRECT_URI:'private invalid callback' }]]) {
+    assert.throws(() => config({...env,...values}), error => error.name === 'ConfigurationError' && error.field === field && !error.message.includes('private'));
+  }
+});

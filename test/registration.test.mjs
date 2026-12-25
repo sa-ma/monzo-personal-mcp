@@ -109,3 +109,16 @@ test('public registration endpoint permits browser preflight', async () => {
   assert.equal(preflight.headers.get('access-control-allow-origin'),'*');
   assert.match(preflight.headers.get('access-control-allow-methods'),/POST/);
 });
+
+
+test('DCR accepts the supported subset of mixed Cursor callbacks', async () => {
+  const supported = ['https://cursor.example/callback', 'http://localhost/callback'];
+  const unsupported = 'cursor://anysphere.cursor-mcp/oauth2/callback';
+  const reg = await register(registerRequest({redirect_uris:[unsupported, ...supported], token_endpoint_auth_method:'none'}),c);
+  assert.equal(reg.status,201);
+  const client = await reg.json();
+  assert.deepEqual(client.redirect_uris, supported);
+  assert.equal((await authorize(authRequest(client.client_id,unsupported),c)).status,400);
+  assert.equal((await authorize(authRequest(client.client_id,'http://localhost:54321/callback'),c)).status,200);
+  assert.equal((await register(registerRequest({redirect_uris:[unsupported], token_endpoint_auth_method:'none'}),c)).status,400);
+});

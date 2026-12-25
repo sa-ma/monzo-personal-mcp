@@ -9,9 +9,9 @@ import { join } from 'node:path';
 import { authorize, approve, callback, register } from '../lib/oauth.mjs';
 import { challenge } from '../lib/crypto.mjs';
 
-let server, loopbackServer, browser, dir, config, context, page;
+let server, loopbackServer, ipv6Server, browser, dir, config, context, page;
 const clientRedirect = 'https://assistant.example/callback';
-let loopbackRedirect;
+let loopbackRedirect, ipv6Redirect;
 const verifier = randomBytes(32).toString('base64url');
 
 async function handle(incoming, outgoing) {
@@ -61,10 +61,13 @@ test.beforeAll(async () => {
   loopbackServer = createHttpServer((req,res) => res.writeHead(200,{'Content-Type':'text/html'}).end('<h1>Client callback</h1>'));
   await new Promise((resolve,reject) => { loopbackServer.once('error',reject); loopbackServer.listen(0,'127.0.0.1',resolve); });
   loopbackRedirect = `http://localhost:${loopbackServer.address().port}/callback`;
+  ipv6Server = createHttpServer((req,res) => res.writeHead(200,{'Content-Type':'text/html'}).end('<h1>Client callback</h1>'));
+  await new Promise((resolve,reject) => { ipv6Server.once('error',reject); ipv6Server.listen(0,'::1',resolve); });
+  ipv6Redirect = `http://[::1]:${ipv6Server.address().port}/callback`;
   const port = server.address().port;
   // Real browser networking and redirects, with every external hostname mapped
   // to a local test server or denied. No third-party credentials or calls.
-  browser = await chromium.launch({ args: ['--no-proxy-server','--disable-quic', `--host-resolver-rules=MAP auth.monzo.com 127.0.0.1:${port}, MAP assistant.example 127.0.0.1:${port}, MAP localhost 127.0.0.1, EXCLUDE 127.0.0.1, MAP * ~NOTFOUND`] });
+  browser = await chromium.launch({ args: ['--no-proxy-server','--disable-quic', `--host-resolver-rules=MAP auth.monzo.com 127.0.0.1:${port}, MAP assistant.example 127.0.0.1:${port}, MAP localhost 127.0.0.1, EXCLUDE 127.0.0.1, EXCLUDE [::1], EXCLUDE ::1, MAP * ~NOTFOUND`] });
   const origin = `https://127.0.0.1:${port}`;
   config = { origin, resource: `${origin}/api/mcp`, callback: `${origin}/oauth/monzo/callback`, clientId: 'preconfigured', redirect: clientRedirect, publicClient: true, monzoClientId: 'oauthclient_test', monzoClientSecret: 'mock-secret', owner: 'user_test', key: randomBytes(32) };
 });
@@ -73,7 +76,7 @@ test.beforeEach(async () => { context = await browser.newContext({ ignoreHTTPSEr
 test.afterEach(async () => { await context?.close(); });
 test.afterAll(async () => {
   await browser?.close();
-  for (const instance of [server,loopbackServer]) {
+  for (const instance of [server,loopbackServer,ipv6Server]) {
     if (instance) { const closed = new Promise(resolve=>instance.close(resolve)); instance.closeAllConnections(); await closed; }
   }
   if (dir) await rm(dir, { recursive: true, force: true });
@@ -128,4 +131,17 @@ test('a preconfigured client must complete Monzo callback in the originating bro
   } finally { await otherContext.close(); }
   await page.getByRole('link', { name: 'Return from Monzo' }).click();
   await expect(page.getByRole('link', { name: 'I have approved — continue' })).toBeVisible();
+});
+
+
+test('real Chromium cancels consent to an IPv6 loopback callback', async ({ request }) => {
+  const id = await registerClient(request, 'http://[::1]/callback');
+  await page.goto(authorizationUrl(id, ipv6Redirect));
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('heading', { name: 'Client callback' })).toBeVisible();
+  const destination = new URL(page.url());
+  expect(destination.origin + destination.pathname).toBe(ipv6Redirect);
+  expect(destination.searchParams.get('state')).toBe('assistant-state');
+  expect(destination.searchParams.get('error')).toBe('access_denied');
+  expect(destination.searchParams.has('code')).toBe(false);
 });

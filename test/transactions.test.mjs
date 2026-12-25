@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
-import { MonzoError, readMonzo, transactions } from '../lib/monzo.mjs';
+import { MonzoError, readMonzo, summarizeTransaction, transactions } from '../lib/monzo.mjs';
 import { ConfigurationError, logError, toolErrorMessage } from '../lib/errors.mjs';
 import { now, seal } from '../lib/crypto.mjs';
 import mcp from '../api/mcp.js';
@@ -97,4 +97,43 @@ test('MCP returns compact transaction pages once with authenticated, query-bound
     assert.equal(changed.result.isError,true);
     assert.equal(mock.count(),count);
   } finally { globalThis.fetch=originalFetch; console.error=originalError; }
+});
+
+
+test('window starts are inclusive through an exclusive Monzo since filter, with future dates capped', async () => {
+  const start = Date.parse(since), time = start + 360 * day;
+  const rows = [0, 179, 180, 359, 360].map((offset,index)=>({id:`tx_${index}`,created:new Date(start+offset*day).toISOString()}));
+  let calls=0;
+  const read = async (_token,_path,query) => {
+    calls++;
+    assert.ok(Date.parse(query.before) <= time);
+    return {transactions:rows.filter(row=>Date.parse(row.created)>Date.parse(query.since)&&Date.parse(row.created)<Date.parse(query.before))};
+  };
+  const page=await transactions('mock','acc_test',since,'2100-01-01T00:00:00Z',{read,time,limit:300});
+  assert.deepEqual(page.transactions.map(row=>row.id),['tx_0','tx_1','tx_2','tx_3']);
+  assert.equal(page.next,null);
+  assert.equal(calls,2);
+  const future=await transactions('mock','acc_test','2099-01-01T00:00:00Z','2100-01-01T00:00:00Z',{read,time});
+  assert.deepEqual(future,{transactions:[],next:null});
+  assert.equal(calls,2);
+});
+
+test('optional larger pages remain bounded and preserve transaction coverage', async () => {
+  const mock=simulateMonzo();
+  let cursor;
+  const all=[];
+  do {
+    const page=await transactions('mock','acc_test',since,before,{cursor,read:mock.read,limit:300});
+    assert.ok(page.transactions.length<=300);
+    all.push(...page.transactions);
+    cursor=page.next;
+    assert.ok(mock.count()<30);
+  } while(cursor);
+  assert.deepEqual(all.map(row=>row.id),records.map(row=>row.id));
+});
+
+test('transfer summaries retain counterparty names without banking identifiers', () => {
+  const result=summarizeTransaction({id:'tx_transfer',amount:-5000,description:'rent',counterparty:{name:'Jane Doe',account_number:'12345678',sort_code:'123456'}});
+  assert.deepEqual(result.counterparty,{name:'Jane Doe'});
+  assert.doesNotMatch(JSON.stringify(result),/account_number|sort_code|123456/);
 });

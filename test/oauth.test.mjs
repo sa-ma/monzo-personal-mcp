@@ -30,8 +30,16 @@ test('OAuth callback binds state, PKCE, resource and owner; exposes only encrypt
   assert.equal(link.searchParams.get('state'), 'agent-state');
   const code = link.searchParams.get('code');
   assert.equal((await token(tokenRequest(code, 'x'.repeat(43)), c, () => assert.fail('exchange before PKCE'))).status, 400);
-  const wrong = await token(tokenRequest(code), c, async () => ({ user_id: 'other', access_token: 'raw', expires_in: 3600 }));
-  assert.equal(wrong.status, 400);
+  const logs = [];
+  const originalError = console.error;
+  try {
+    console.error = value => logs.push(JSON.parse(value));
+    const wrong = await token(tokenRequest(code), c, async () => ({ user_id: 'other', access_token: 'raw', expires_in: 3600 }));
+    assert.equal(wrong.status, 400);
+  } finally { console.error = originalError; }
+  assert.equal(logs[0].field, 'MONZO_USER_ID');
+  assert.equal(logs[0].operation, 'oauth_owner_mismatch');
+  assert.doesNotMatch(JSON.stringify(logs), /other|raw|user_test/);
   const response = await token(tokenRequest(code), c, async (_, value) => { assert.equal(value, 'monzo-once'); return { user_id: c.owner, access_token: 'upstream-secret', expires_in: 3600 }; });
   const data = await response.json();
   assert.ok(!JSON.stringify(data).includes('upstream-secret'));
@@ -81,4 +89,19 @@ test('MCP HTTP challenge points at discovery and authenticated tools are read-on
     const content = await response.text();
     assert.equal(response.status, 200, content); assert.match(content, /123/);
   } finally { globalThis.fetch = originalFetch; }
+});
+
+
+test('historical approval is based on the authenticated cursor position, including older cursor formats', async () => {
+  const access = seal(c.key, 'access', { iss:c.origin, aud:c.resource, sub:c.owner, clientId:c.clientId, scope:'monzo:read', monzoToken:'fake', iat:now()-300, exp:now()+1000 });
+  const day=86400000, time=Date.now();
+  const args={account_id:'acc_test', since:new Date(time-400*day).toISOString(), before:new Date(time).toISOString()};
+  const make = cursor => new Request(c.resource, { method:'POST', body:JSON.stringify({method:'tools/call',params:{name:'list_transactions',arguments:{...args,cursor}}}) });
+  const encode = position => seal(c.key,'transaction-cursor',{...args,owner:c.owner,resource:c.resource,position,exp:now()+1000});
+  assert.equal(await verify(make(),access,c),undefined);
+  assert.equal(await verify(make(encode({windowStart:time-100*day})),access,c),undefined);
+  assert.ok(await verify(make(encode({windowStart:time-40*day})),access,c));
+  assert.ok(await verify(make(encode({windowStart:time-180*day,after:'tx_recent',afterCreated:time-40*day})),access,c));
+  assert.equal(await verify(make(encode({windowStart:time-180*day,after:'tx_old',afterCreated:time-100*day})),access,c),undefined);
+  assert.equal(await verify(make(encode({windowStart:time-180*day,after:'tx_old'})),access,c),undefined);
 });
