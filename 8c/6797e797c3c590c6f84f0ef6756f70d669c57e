@@ -1,0 +1,58 @@
+browser-tests/oauth.spec.mjs
+  s_23bfde3cdca0f2::t_cb003f6a4a0f40 67
+  s_23bfde3cdca0f2::t_2f1a58db2ce2a2 1-66,68-131
+.github/workflows/ci.yml
+  s_23bfde3cdca0f2::t_ff8cbf4a145793 1-25
+.gitignore
+  s_23bfde3cdca0f2::t_88d05e2b23f9b2 6-7
+LICENSE
+  s_23bfde3cdca0f2::t_1efc8e7dc4a823 1-21
+README.md
+  s_23bfde3cdca0f2::t_9986959b5ae395 12,15,57,64-66,69-73
+api/mcp.js
+  s_23bfde3cdca0f2::t_b65a2c6d0ab43a 4-7,18-24,30-45,67
+lib/clients.mjs
+  s_23bfde3cdca0f2::t_af29ff302b0513 10,13-14,18-43,47-53,62-63,67-76,79-86,88-98,104-128,130,132-134,140-150,157-158,161-195,197-199,204-212,216-226,231-242,247-255
+lib/config.mjs
+  s_23bfde3cdca0f2::t_b20cb1d43d62fd 1-2,5,7,13,15,17,20,22
+lib/errors.mjs
+  s_23bfde3cdca0f2::t_d165068d751474 1-40
+lib/http.mjs
+  s_23bfde3cdca0f2::t_ebf1ae40ad2d20 2,17
+lib/monzo.mjs
+  s_23bfde3cdca0f2::t_6650c408eb0cf6 2-5,7-15,17,23,26,33,36-51,53-55,57-67,69-81
+lib/oauth.mjs
+  s_23bfde3cdca0f2::t_94ce8b044c8098 3-12,14,16-20,22-29,31-67,70-82,85-87,91-94,97-98,100-108,114-118,120-128,131-145,148-153,157-175,177,183-192,196-204,206-209,218-224,226-230,233-234,238,240-244,246-254,256-262,264-293
+package-lock.json
+  s_23bfde3cdca0f2::t_b86ea812313dbd 10,16-19,59-74,134-178
+package.json
+  s_23bfde3cdca0f2::t_3d922585d7659e 6-23
+playwright.config.mjs
+  s_23bfde3cdca0f2::t_ce6ee59bab2413 1-9
+skills/monzo-personal-mcp-setup/SKILL.md
+  s_23bfde3cdca0f2::t_c0be1d7cfe447b 16
+skills/monzo-personal-mcp-setup/scripts/check.mjs
+  s_23bfde3cdca0f2::t_64ef9bc13c1923 40
+test/oauth.test.mjs
+  s_23bfde3cdca0f2::t_c021e8a224ffc1 25-27,58-63
+test/registration.test.mjs
+  s_23bfde3cdca0f2::t_4403e5a5db74f3 31,53,57-59,64,98-99
+test/transactions.test.mjs
+  s_23bfde3cdca0f2::t_e00535f4ae7914 1-100
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8c6797e797c3c590c6f84f0ef6756f70d669c57e",
+  "prompts": {},
+  "sessions": {
+    "s_23bfde3cdca0f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-4768-7090-af89-6949a819f3a7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
