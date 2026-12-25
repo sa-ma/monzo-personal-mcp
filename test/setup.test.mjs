@@ -22,6 +22,8 @@ test('setup page is available before configuration and never reveals credentials
   const response = setupPage(env);
   const body = await response.text();
   assert.doesNotMatch(body, /class="status"/);
+  assert.match(body, /<div class="github-ribbon"><a href="https:\/\/github\.com\/sa-ma\/monzo-personal-mcp"[^>]+>View on GitHub<\/a><\/div>/);
+  assert.doesNotMatch(body, /Source code and setup instructions/);
   assert.match(body, /https:\/\/personal\.example\/api\/mcp/);
   for (const key of ['MONZO_CLIENT_ID', 'MONZO_CLIENT_SECRET', 'MONZO_USER_ID', 'TOKEN_KEY']) assert.ok(!body.includes(env[key]));
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
