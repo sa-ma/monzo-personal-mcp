@@ -37,7 +37,7 @@ async function check(value) {
   const cookie = consent.headers.getSetCookie()[0]?.split(';')[0];
   assert.ok(pending && cookie,'Consent must be browser-bound');
   const redirect = await fetch(auth.authorization_endpoint,{...options,method:'POST',redirect:'manual',headers:{'Content-Type':'application/x-www-form-urlencoded',Origin:origin,Cookie:cookie},body:new URLSearchParams({request:pending,decision:'approve'})});
-  assert.equal(redirect.status,302,'Approved OAuth must redirect to Monzo');
+  assert.equal(redirect.status,303,'Approved OAuth must redirect to Monzo');
   const destination = new URL(redirect.headers.get('location'));
   assert.equal(destination.origin,'https://auth.monzo.com');
   assert.equal(destination.searchParams.get('redirect_uri'),`${origin}/oauth/monzo/callback`);
