@@ -1,0 +1,43 @@
+api/mcp.js
+  s_23bfde3cdca0f2::t_0337217aabf6a0 12-34,53,55-56,69
+browser-tests/oauth.spec.mjs
+  s_23bfde3cdca0f2::t_8c32941c21c04b 12,14,64-66,70,79,135-146
+  s_23bfde3cdca0f2::t_a6d188e3c6e27a 147
+lib/config.mjs
+  s_23bfde3cdca0f2::t_0337217aabf6a0 6-7,19-20
+lib/oauth.mjs
+  s_23bfde3cdca0f2::t_fc9f9151e98dd3 14,50-55,57,60,179-188,284-289
+  s_23bfde3cdca0f2::t_4cfc050f6ffc90 290
+test/registration.test.mjs
+  s_23bfde3cdca0f2::t_8c32941c21c04b 112-124
+lib/monzo.mjs
+  s_23bfde3cdca0f2::t_0beb8fe1cc62df 4,50,61
+  s_23bfde3cdca0f2::t_0337217aabf6a0 37,39-40,43,45-46,48-49,53,62-71,73-75,77,88
+lib/clients.mjs
+  s_23bfde3cdca0f2::t_fc9f9151e98dd3 46,51-52,55-57,67
+test/setup.test.mjs
+  s_23bfde3cdca0f2::t_8c32941c21c04b 32-38
+test/oauth.test.mjs
+  s_23bfde3cdca0f2::t_8c32941c21c04b 33-42,93-106
+  s_23bfde3cdca0f2::t_fdf416c653a809 107
+test/transactions.test.mjs
+  s_23bfde3cdca0f2::t_8c32941c21c04b 4,101-139
+README.md
+  s_23bfde3cdca0f2::t_0beb8fe1cc62df 12,15,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "ae813144c978daca70e24e632377d86b6704713d",
+  "prompts": {},
+  "sessions": {
+    "s_23bfde3cdca0f2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a90d-4768-7090-af89-6949a819f3a7",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
