@@ -31,7 +31,7 @@ All Monzo financial requests use a fixed GET allowlist. Amounts are in minor cur
    | `MONZO_USER_ID` | The OAuth client owner ID (starts with `user_`) |
    | `TOKEN_KEY` | Random 32-byte base64url encryption key |
 
-4. Redeploy the project after saving the secrets and reload its homepage to see the configuration status. Vercel supplies the production domain, so `PUBLIC_URL` is optional; set it only to override the detected origin with the exact HTTPS production URL.
+4. Redeploy the project after saving the secrets. Vercel supplies the production domain, so `PUBLIC_URL` is optional; set it only to override the detected origin with the exact HTTPS production URL.
 5. Add the MCP URL shown on the setup page to [ChatGPT as a custom MCP server](https://developers.openai.com/plugins/deploy/connect-chatgpt). Choose OAuth with Client ID Metadata Document (CIMD). Open the newest Monzo email link for this connection, approve access in the mobile app and return to ChatGPT. Try asking for your balance. Availability depends on your ChatGPT account and workspace.
 
 ### Option B — Ask your coding agent to set it up

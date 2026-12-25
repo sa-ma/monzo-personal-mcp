@@ -15,11 +15,11 @@ test('the production domain is detected and explicit override takes priority', (
 
 test('setup page is available before configuration and never reveals credentials', async () => {
   const pending = await setupPage({ VERCEL_PROJECT_PRODUCTION_URL: 'personal.example' }).text();
-  assert.match(pending, /Setup required/);
+  assert.doesNotMatch(pending, /class="status"/);
   assert.match(pending, /https:\/\/personal\.example\/oauth\/monzo\/callback/);
   const response = setupPage(env);
   const body = await response.text();
-  assert.match(body, /Server configuration detected/);
+  assert.doesNotMatch(body, /class="status"/);
   assert.match(body, /https:\/\/personal\.example\/api\/mcp/);
   for (const key of ['MONZO_CLIENT_ID', 'MONZO_CLIENT_SECRET', 'MONZO_USER_ID', 'TOKEN_KEY']) assert.ok(!body.includes(env[key]));
   assert.equal(response.headers.get('Cache-Control'), 'no-store');
