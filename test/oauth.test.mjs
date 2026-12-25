@@ -16,8 +16,8 @@ function tokenRequest(code, v = verifier) {
   return new Request(`${c.origin}/oauth/token`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: c.clientId, client_secret: c.clientSecret, grant_type: 'authorization_code', redirect_uri: c.redirect, code, code_verifier: v }) });
 }
 test('OAuth callback binds state, PKCE, resource and owner; exposes only encrypted token', async () => {
-  assert.equal(authorize(authRequest('https://evil.example'), c).status, 400);
-  const start = authorize(authRequest(), c);
+  assert.equal((await authorize(authRequest('https://evil.example'), c)).status, 400);
+  const start = await authorize(authRequest(), c);
   const url = new URL(start.headers.get('location'));
   assert.equal(url.origin, 'https://auth.monzo.com');
   const cb = new URL(c.callback);

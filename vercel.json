@@ -7,6 +7,7 @@
     { "source": "/.well-known/oauth-protected-resource/api/mcp", "destination": "/api/oauth/resource" },
     { "source": "/oauth/authorize", "destination": "/api/oauth/authorize" },
     { "source": "/oauth/monzo/callback", "destination": "/api/oauth/callback" },
+    { "source": "/oauth/register", "destination": "/api/oauth/register" },
     { "source": "/oauth/token", "destination": "/api/oauth/token" }
   ],
   "functions": { "api/mcp.js": { "maxDuration": 300 } }

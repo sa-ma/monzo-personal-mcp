@@ -32,7 +32,7 @@ All Monzo financial requests use a fixed GET allowlist. Amounts are in minor cur
    | `TOKEN_KEY` | Random 32-byte base64url encryption key |
 
 4. Redeploy the project after saving the secrets. Vercel supplies the production domain, so `PUBLIC_URL` is optional; set it only to override the detected origin with the exact HTTPS production URL.
-5. Add the MCP URL shown on the setup page to [ChatGPT as a custom MCP server](https://developers.openai.com/plugins/deploy/connect-chatgpt). Choose OAuth with Client ID Metadata Document (CIMD). Open the newest Monzo email link for this connection, approve access in the mobile app and return to ChatGPT. Try asking for your balance. Availability depends on your ChatGPT account and workspace.
+5. Add the MCP URL shown on the setup page to your preferred MCP-compatible AI assistant. Choose OAuth and its automatic client registration option (CIMD or dynamic client registration). Review and approve the connection destination. Open the newest Monzo email link in the same browser, approve access in the mobile app, and return to your assistant. Try asking for your balance.
 
 ### Option B — Ask your coding agent to set it up
 
@@ -40,11 +40,11 @@ All Monzo financial requests use a fixed GET allowlist. Amounts are in minor cur
 npx skills add sa-ma/monzo-personal-mcp --skill monzo-personal-mcp-setup -g
 ```
 
-Then ask your agent: **“Set up Monzo Personal MCP for me.”** The setup skill guides the agent through creating or reusing your project, registering the Monzo OAuth client, configuring credentials securely, verifying the deployment and connecting ChatGPT. You still complete the Monzo login and consent steps yourself.
+Then ask your agent: **“Set up Monzo Personal MCP for me.”** The setup skill guides the agent through creating or reusing your project, registering the Monzo OAuth client, configuring credentials securely, verifying the deployment and connecting your preferred MCP-compatible assistant. You still complete the Monzo login and consent steps yourself.
 
 ### Manual configuration and other MCP clients
 
-The deployment uses Node.js 24. You can generate `TOKEN_KEY` locally with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Never share secrets in prompts, logs or source control. The default ChatGPT client metadata identifier and stable callback require no additional MCP secret. Other clients can use an explicitly configured static `MCP_CLIENT_ID`, `MCP_CLIENT_SECRET`, and `MCP_REDIRECT_URI`. Use S256 PKCE and `monzo:read` scope. See `.env.example` and the [ChatGPT authentication documentation](https://developers.openai.com/plugins/build/auth).
+The deployment uses Node.js 24. You can generate `TOKEN_KEY` locally with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Never share secrets in prompts, logs or source control. Compatible MCP clients register automatically using Client ID Metadata Documents (CIMD) or Dynamic Client Registration (DCR). A manually registered client can use optional `MCP_CLIENT_ID`, `MCP_CLIENT_SECRET` (confidential clients only), and `MCP_REDIRECT_URI`. Use S256 PKCE and the `monzo:read` scope. See `.env.example` and the [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization).
 
 Verify the deployment without retrieving financial data:
 
@@ -54,7 +54,7 @@ node skills/monzo-personal-mcp-setup/scripts/check.mjs https://YOUR-VERCEL-DOMAI
 
 Reconnect when the token expires or when requesting historical transactions older than 90 days. Live financial access still requires Monzo sign-in and approval. The server's API allowlist enforces read-only access even though Monzo's consent page can list additional upstream capabilities.
 
-The OAuth bridge supports one explicitly configured MCP client and one Monzo user; it defaults to ChatGPT’s stable CIMD public client and optionally supports a confidential static client. Dynamic client registration, refresh grants, and automatic refresh storage are excluded. The upstream authorization code stays encrypted until the PKCE-bound token exchange and is consumed by Monzo on exchange. Access credentials are authenticated-encrypted, scoped to this deployment and client, and expire no later than the Monzo token. Rotating `TOKEN_KEY` invalidates previously issued credentials. Protect your production deployment and avoid enabling request-body, token or MCP result capture in Vercel observability. You can apply optional rate limits in Vercel Firewall.
+The OAuth bridge supports multiple registered MCP clients for a single configured Monzo user. CIMD supports public clients with HTTPS metadata and the `none` token authentication method; DCR client IDs contain encrypted registration details and are verified without storage. DCR accepts public clients or client secrets via Basic or form authentication. Optional manually registered clients remain supported, including existing deployments configured for ChatGPT. New clients require explicit consent with an encrypted, short-lived browser-bound authorization request. Refresh grants and automatic refresh storage are excluded. The upstream authorization code stays encrypted until the PKCE-bound token exchange and is consumed by Monzo on exchange. Access credentials are authenticated-encrypted, scoped to this deployment and client, and expire no later than the Monzo token. Rotating `TOKEN_KEY` invalidates previously issued access credentials and dynamic client registrations. Individual dynamic registrations cannot be revoked server-side without storing state. Protect your production deployment and avoid enabling request-body, token or MCP result capture in Vercel observability. You can apply optional rate limits in Vercel Firewall.
 
 ## Development
 

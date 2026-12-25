@@ -9,6 +9,8 @@ const env = { VERCEL_PROJECT_PRODUCTION_URL: 'personal.example', MONZO_CLIENT_ID
 test('the production domain is detected and explicit override takes priority', () => {
   assert.equal(productionOrigin(env), 'https://personal.example');
   assert.equal(config(env).callback, 'https://personal.example/oauth/monzo/callback');
+  assert.equal(config(env).clientId, undefined);
+  assert.equal(config({ ...env, MCP_CLIENT_ID: 'known-client', MCP_REDIRECT_URI: 'https://client.example/callback' }).publicClient, true);
   assert.equal(config({ ...env, PUBLIC_URL: 'https://override.example' }).resource, 'https://override.example/api/mcp');
   assert.throws(() => config({ ...env, MONZO_CLIENT_ID: `${env.MONZO_CLIENT_ID}${env.MONZO_CLIENT_ID}` }), /Invalid Monzo client ID/);
 });

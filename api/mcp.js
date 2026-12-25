@@ -26,13 +26,13 @@ const handler = createMcpHandler(server => {
 export async function verify(req, bearer, c = config()) {
   try {
     const claims = unseal(c.key, 'access', bearer);
-    if (claims.iss !== c.origin || claims.aud !== c.resource || claims.sub !== c.owner || claims.clientId !== c.clientId || claims.scope !== 'monzo:read' || typeof claims.monzoToken !== 'string') return undefined;
+    if (claims.iss !== c.origin || claims.aud !== c.resource || claims.sub !== c.owner || typeof claims.clientId !== 'string' || !claims.clientId || claims.scope !== 'monzo:read' || typeof claims.monzoToken !== 'string') return undefined;
     if (req.method === 'POST' && now() - claims.iat >= 240) {
       const body = await req.clone().json().catch(() => null);
       const calls = Array.isArray(body) ? body : [body];
       if (calls.some(call => call?.method === 'tools/call' && call.params?.name === 'list_transactions' && historical(call.params.arguments?.since))) return undefined;
     }
-    return { token: bearer, clientId: c.clientId, scopes: ['monzo:read'], expiresAt: claims.exp, resource: new URL(c.resource), extra: { monzoToken: claims.monzoToken } };
+    return { token: bearer, clientId: claims.clientId, scopes: ['monzo:read'], expiresAt: claims.exp, resource: new URL(c.resource), extra: { monzoToken: claims.monzoToken } };
   } catch { return undefined; }
 }
 export default { async fetch(req) {
