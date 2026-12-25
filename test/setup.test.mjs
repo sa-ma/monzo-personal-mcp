@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
 import { config, productionOrigin } from '../lib/config.mjs';
-import { setupPage } from '../api/setup.js';
+import setup, { setupPage } from '../api/setup.js';
 
 const env = { VERCEL_PROJECT_PRODUCTION_URL: 'personal.example', MONZO_CLIENT_ID: 'oauth2client_123', MONZO_CLIENT_SECRET: 'never-disclose-client-secret', MONZO_USER_ID: 'user_private', TOKEN_KEY: randomBytes(32).toString('base64url') };
 
@@ -34,5 +34,28 @@ test('setup page is available before configuration and never reveals credentials
 test('malformed URL configuration identifies the field without exposing its value', () => {
   for (const [field, values] of [['PUBLIC_URL', { PUBLIC_URL: 'private invalid URL' }], ['MCP_REDIRECT_URI', { MCP_CLIENT_ID:'client', MCP_REDIRECT_URI:'private invalid callback' }]]) {
     assert.throws(() => config({...env,...values}), error => error.name === 'ConfigurationError' && error.field === field && !error.message.includes('private'));
+  }
+});
+
+
+test('public guide displays examples while deployed instances show their configured URLs', async () => {
+  const previousOrigin = process.env.PUBLIC_URL;
+  process.env.PUBLIC_URL = 'https://my-instance.vercel.app';
+  try {
+    const guide = await setup.fetch(new Request('https://monzo-mcp.gidalabs.com/')).text();
+    assert.match(guide, /id="callback">https:\/\/YOUR-VERCEL-DOMAIN\/oauth\/monzo\/callback</);
+    assert.match(guide, /id="mcp">https:\/\/YOUR-VERCEL-DOMAIN\/api\/mcp</);
+    assert.doesNotMatch(guide, /my-instance\.vercel\.app|data-copy="(?:callback|mcp)"/);
+    assert.match(guide, /Copy the exact redirect URL from your own deployment/);
+    assert.match(guide, /Copy the MCP URL from your own deployment/);
+
+    const instance = await setup.fetch(new Request('https://my-instance.vercel.app/')).text();
+    assert.match(instance, /id="callback">https:\/\/my-instance\.vercel\.app\/oauth\/monzo\/callback</);
+    assert.match(instance, /id="mcp">https:\/\/my-instance\.vercel\.app\/api\/mcp</);
+    assert.match(instance, /data-copy="callback"/);
+    assert.match(instance, /data-copy="mcp"/);
+  } finally {
+    if (previousOrigin === undefined) delete process.env.PUBLIC_URL;
+    else process.env.PUBLIC_URL = previousOrigin;
   }
 });
