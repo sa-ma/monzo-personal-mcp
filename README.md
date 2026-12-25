@@ -66,7 +66,7 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Tests use mocked Monzo responses; browser tests route Monzo and assistant callbacks to a temporary local test server. They never access your account. GitHub Actions runs formatting, unit and Chromium tests on pushes and pull requests. In Vercel, configure the GitHub `Verify` deployment check as required for production promotion to keep failed changes from going live. Vercel deployment and real OAuth linking require your own credentials. Do not commit a populated `.env`.
+Tests use mocked Monzo responses; browser tests route Monzo and assistant callbacks to a temporary local test server. They never access your account. GitHub Actions runs formatting, unit and Chromium tests on pull requests and pushes to `main`. The upstream repository requires `Verify` to pass before merging into its protected `main` branch, which triggers a production deployment through Vercel’s GitHub integration. For your own fork, configure the same required check on your production branch, or use Vercel Deployment Checks to gate production promotion. Vercel deployment and real OAuth linking require your own credentials. Do not commit a populated `.env`.
 
 ## Licence
 
