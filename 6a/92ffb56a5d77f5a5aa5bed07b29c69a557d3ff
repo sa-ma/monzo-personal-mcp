@@ -1,0 +1,14 @@
+README.md
+  h_5560022d6a92c2 69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6a92ffb56a5d77f5a5aa5bed07b29c69a557d3ff",
+  "prompts": {},
+  "humans": {
+    "h_5560022d6a92c2": {
+      "author": "Samaila Bala <samailabalap@gmail.com>"
+    }
+  }
+}
